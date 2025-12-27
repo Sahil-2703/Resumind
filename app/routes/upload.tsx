@@ -1,4 +1,5 @@
 import React, { useState, type FormEvent } from 'react'
+import FileUploader from '~/components/FileUploader';
 import Navbar from '~/components/Navbar'
 
 const Upload = () => {
@@ -6,7 +7,27 @@ const Upload = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [statusText, setStatusText] = useState('')
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {console.log()}
+    const [file, setFile] = useState<File | null>(null);
+
+    const handleFileSelect = (file:File | null) => {
+        setFile(file)
+    }
+
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const form = e.currentTarget.closest('form')
+        if(!form) return;
+
+        const formData = new FormData(form)
+
+        const companyName = formData.get('company-name')
+        const jobTitle = formData.get('job-title')
+        const jobDescription = formData.get('job-description')
+
+        console.log({
+            companyName, jobDescription, jobTitle, file
+        })
+    }
 
   return (
     <div>
@@ -42,8 +63,15 @@ const Upload = () => {
                             <label htmlFor="job-description">
                                 Job Description
                             </label>
-                            <input type="text" name='job-description' placeholder='Job Description' id='job-description'/>
+                            <textarea rows={5} name='job-description' placeholder='Job Description' id='job-description'/>
                         </div>
+                        <div className="form-div">
+                            <label htmlFor="uploader">
+                                Upload Resume
+                            </label>
+                            <FileUploader onFileSelect={handleFileSelect}/>
+                        </div>
+                        <button className='primary-button' type="submit">Analyse Resume</button>
                     </form>
                 )
             }
